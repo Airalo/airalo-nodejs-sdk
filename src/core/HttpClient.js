@@ -87,6 +87,11 @@ class HttpClient {
       });
 
       req.on("error", reject);
+      req.once("timeout", () => {
+        const error = new AiraloException("Request timed out");
+        error.code = "ETIMEDOUT";
+        req.destroy(error);
+      });
 
       if (body) {
         req.write(body);
