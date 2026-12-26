@@ -2,6 +2,10 @@ const Cached = require("../helpers/Cached");
 const Crypt = require("../helpers/Crypt");
 const AiraloException = require("../exceptions/AiraloException");
 const API_CONSTANTS = require("../constants/ApiConstants");
+const {
+  REFUND_ICCID_LIMIT,
+  REFUND_NOTES_LIMIT,
+} = require("../constants/SdkConstants");
 
 class SimService {
   constructor(config, httpClient, accessToken) {
@@ -15,6 +19,53 @@ class SimService {
     this.httpClient = httpClient;
     this.accessToken = accessToken;
     this.baseUrl = this.config.getUrl();
+  }
+
+  async requestRefund({ iccids, reason, notes, email } = {}) {
+    if (
+      !Array.isArray(iccids) ||
+      !iccids.length ||
+      iccids.length > REFUND_ICCID_LIMIT ||
+      iccids.some((id) => typeof id !== "string" || !id.trim())
+    ) {
+      throw new AiraloException(
+        `Provide 1 to ${REFUND_ICCID_LIMIT} ICCIDs as strings.`,
+      );
+    }
+    if (typeof reason !== "string" || !reason.trim()) {
+      throw new AiraloException("A refund reason is required.");
+    }
+    if (
+      notes !== undefined &&
+      (typeof notes !== "string" || [...notes].length > REFUND_NOTES_LIMIT)
+    ) {
+      throw new AiraloException(
+        `Refund notes must be a string of at most ${REFUND_NOTES_LIMIT} characters.`,
+      );
+    }
+    if (reason === "OTHERS" && !notes?.trim()) {
+      throw new AiraloException("Refund notes are required for OTHERS.");
+    }
+
+    const form = new FormData();
+    form.set("iccids", JSON.stringify(iccids));
+    form.set("reason", JSON.stringify(reason));
+    if (notes) form.set("notes", notes);
+    if (email) form.set("email", email);
+
+    // Use the same multipart boundary for the header and the bytes sent by HttpClient.
+    const encoded = new Response(form);
+    const body = Buffer.from(await encoded.arrayBuffer());
+    return this.httpClient
+      .setHeaders([
+        "Accept: application/json",
+        `Authorization: Bearer ${this.accessToken}`,
+        `Content-Type: ${encoded.headers.get("content-type")}`,
+      ])
+      .request(`${this.baseUrl}${API_CONSTANTS.ENDPOINTS.REFUND}`, {
+        method: "POST",
+        body,
+      });
   }
 
   /**

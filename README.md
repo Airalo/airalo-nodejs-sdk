@@ -570,6 +570,29 @@ async main() {
 Example response can be found in the API documentation (link above). <br>
 
 
+<h2> Request a refund </h2>
+
+`async requestRefund({ iccids, reason, notes?, email? })`
+
+After initialization, use the same method on an instance or on `AiraloStatic`.
+
+```javascript
+const response = await airalo.requestRefund({
+  iccids: ["894000000000001"],
+  reason: "INSTALLATION_FAILURE",
+  notes: "The device could not install the profile.",
+  email: "support@example.com",
+});
+const refundId = response.data.refund_id;
+```
+
+Pass one to five ICCIDs as strings and a [refund reason code](https://developers.partners.airalo.com/request-refund-14583565e0).
+Notes are limited to 255 characters and required for `OTHERS`. The notification email is optional.
+
+A refund ID acknowledges submission. Airalo reviews eligibility and credits approved refunds to the partner account.
+See the [refund policy](https://developers.partners.airalo.com/refund-policy-2507518m0) before submitting.
+The endpoint allows five requests per minute per IP address.
+
 <h2> Topups </h2>
 
 `async topup(packageId, iccid, description=null)`<br>
