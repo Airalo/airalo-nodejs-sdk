@@ -39,6 +39,18 @@ declare module 'airalo-sdk' {
         other_info: any;
     }
 
+    export interface RefundRequest {
+        iccids: string[];
+        reason: string;
+        notes?: string;
+        email?: string;
+    }
+
+    export interface RefundResponse {
+        data: { refund_id: string; created_at: string };
+        meta: { message: string };
+    }
+
     export interface SimUsageResponse {
         data: {
             remaining: number;  // Remaining data in MB
@@ -502,6 +514,7 @@ declare module 'airalo-sdk' {
         getCountryPackages(countryCode: string, flat?: boolean, limit?: number | null): Promise<PackageResponse | null>;
 
         // New SIM-related methods
+        requestRefund(params: RefundRequest): Promise<RefundResponse>;
         getSimUsage(iccid: string): Promise<SimUsageResponse | null>;
         getSimUsageBulk(iccids: string[]): Promise<SimUsageBulkResponse | null>;
         getSimTopups(iccid: string): Promise<SimTopupResponse | null>;
@@ -566,6 +579,7 @@ declare module 'airalo-sdk' {
         static init(config: AiraloConfig): Promise<void>;
 
         // New static SIM-related methods
+        static requestRefund(params: RefundRequest): Promise<RefundResponse>;
         static getSimUsage(iccid: string): Promise<SimUsageResponse | null>;
         static getSimUsageBulk(iccids: string[]): Promise<SimUsageBulkResponse | null>;
         static getSimTopups(iccid: string): Promise<SimTopupResponse | null>;

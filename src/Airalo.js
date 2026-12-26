@@ -229,6 +229,11 @@ class Airalo {
     );
   }
 
+  async requestRefund(params) {
+    this._isInitialised();
+    return this.services.sims.requestRefund(params);
+  }
+
   async getSimUsage(iccid) {
     this._isInitialised();
 

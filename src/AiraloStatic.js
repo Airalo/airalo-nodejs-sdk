@@ -183,6 +183,11 @@ class AiraloStatic {
     );
   }
 
+  static async requestRefund(params) {
+    this.checkInitialized();
+    return this.simService.requestRefund(params);
+  }
+
   static async getSimUsage(iccid) {
     this.checkInitialized();
     return this.simService.simUsage({ iccid });
